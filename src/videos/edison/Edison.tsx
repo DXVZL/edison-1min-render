@@ -63,7 +63,10 @@ const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
     grade: new GradeEffect(GRADES.day, GRADE_STRENGTH.day),
     grain: new GrainEffect({ amount: 0.025, cellPx: 1.5 }), // film grain, OFF by default
   }), [camera, scene]);
-  useEffect(() => () => fx.ink.dispose(), [fx]);
+  // Guarded: InkPass.dispose exists on the class, but a crossfade-unmount
+  // (frame 1084, run #7) hit a path where it was not a function — a throw
+  // here kills the whole 300-frame chunk, so never let disposal crash render.
+  useEffect(() => () => { (fx.ink as { dispose?: () => void }).dispose?.(); }, [fx]);
   const post = useMemo(() => {
     const children: React.ReactElement[] = [];
     if (on.ink) children.push(<primitive key="ink" object={fx.ink} dispose={null} />);
