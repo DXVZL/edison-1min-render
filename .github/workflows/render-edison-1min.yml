@@ -1,0 +1,54 @@
+# Render Edison 1 menit (EdisonShort, frames 0-1799, 1920x1080 30fps)
+# Diparalel 6 chunk x 300 frame supaya tiap job kelar jauh sebelum batas 6 jam
+# runner gratis, dan kalau satu chunk gagal cuma chunk itu yang diulang.
+# Dijalankan manual via Actions tab -> Run workflow.
+name: Render Edison 1min
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render-chunk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx remotion browser install chrome
+      - name: Render frames ${{ matrix.chunk * 300 }}-${{ matrix.chunk * 300 + 299 }}
+        run: >
+          npx remotion render src/index.ts EdisonShort
+          out/edison/chunk-${{ matrix.chunk }}.mp4
+          --codec h264 --crf 16 --gl=swangle --concurrency=1
+          --frames=${{ matrix.chunk * 300 }}-${{ matrix.chunk * 300 + 299 }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chunk-${{ matrix.chunk }}
+          path: out/edison/chunk-${{ matrix.chunk }}.mp4
+
+  stitch:
+    runs-on: ubuntu-latest
+    needs: render-chunk
+    timeout-minutes: 60
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: chunks
+          merge-multiple: true
+      - name: Stitch 6 chunks into edison-1min.mp4
+        run: |
+          for i in 0 1 2 3 4 5; do echo "file 'chunks/chunk-$i.mp4'" >> concat.txt; done
+          ffmpeg -f concat -safe 0 -i concat.txt -c:v libx264 -crf 16 -pix_fmt yuv420p edison-1min.mp4
+          ffprobe -v error -show_entries format=duration -of csv=p=0 edison-1min.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: edison-1min
+          path: edison-1min.mp4
