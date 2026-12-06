@@ -136,7 +136,7 @@ const zoom = (pos: V3, look: V3, fov: number, k: number, rest: Partial<Cam> = {}
 // street clear z[140,160]; PEARL street centre (170,0,0) clear z[-11,11]; MAP stage (0,0,-170).
 type CamDef = { p: V3; l: V3; fov: number; p2?: V3; l2?: V3; fov2?: number; at?: number; dur?: number; roll?: number };
 const CD: Record<number, CamDef> = {
-  1: { p: [20, 3.2, 141], l: [-12, 2.2, 152], fov: 48, p2: [14, 2.8, 143], l2: [-8, 2.4, 151], fov2: 46, at: 150, dur: 40 },
+  1: { p: [20, 3.2, 141], l: [-12, 2.2, 152], fov: 48, p2: [14, 3.7, 143], l2: [-8, 2.4, 151], fov2: 46, at: 150, dur: 40 },
   2: { p: [11.6, 2.9, 144.5], l: [10, 2.7, 147.5], fov: 36, p2: [10.9, 2.75, 145.2], l2: [10, 2.65, 147.5], fov2: 34, at: 180, dur: 30 },
   3: { p: [1.5, 1.7, 2.6], l: [0, 1.35, 0], fov: 34, p2: [1.1, 1.55, 2.0], l2: [0, 1.35, 0], fov2: 34, at: 150, dur: 40 },
   4: { p: [24, 4.5, 142], l: [-30, 3, 155], fov: 50, p2: [16, 3.6, 143], l2: [-24, 2.6, 154], fov2: 48, at: 150, dur: 40 },
@@ -205,7 +205,14 @@ export const kickAt = (t: number) => {
   return a;
 };
 export const camAt = (id: number, f: number): Cam => {
-  const c = run(CAMS[id], f), a = kickAt(T(f));
+  const c0 = run(CAMS[id], f), t = T(f);
+  // handheld micro-sway: slow breathing roll (~2 px at frame edge) + tiny look drift
+  const c: Cam = {
+    ...c0,
+    roll: c0.roll + 0.0022 * Math.sin(t * 2.1 + id * 1.7) + 0.0013 * Math.sin(t * 3.7 + id),
+    look: [c0.look[0] + 0.02 * Math.sin(t * 1.3 + id * 2.3), c0.look[1] + 0.012 * Math.sin(t * 1.7 + id), c0.look[2]],
+  };
+  const a = kickAt(t);
   if (!a) return c;
   const d: V3 = [c.look[0] - c.pos[0], c.look[1] - c.pos[1], c.look[2] - c.pos[2]];
   const L2 = Math.hypot(...d), h = Math.hypot(d[0], d[2]) || 1;

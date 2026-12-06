@@ -27,7 +27,7 @@ export const EDISON_FRAMES = TOTAL;
 export const CLIP01_FRAMES = 360;
 
 type PostToggles = { ink: boolean; lens: boolean; pre: boolean; bloom: boolean; grade: boolean; grain: boolean };
-const toggles = (): PostToggles => ({ ink: true, lens: true, pre: true, bloom: true, grade: true, grain: false, ...((getInputProps() as { post?: Partial<PostToggles> }).post ?? {}) });
+const toggles = (): PostToggles => ({ ink: true, lens: true, pre: true, bloom: true, grade: true, grain: true, ...((getInputProps() as { post?: Partial<PostToggles> }).post ?? {}) });
 
 /** Bloom for emissive sources only. Its MIP chain always starts at 960x540 (half of 1920x1080),
  *  whatever the output size, so the glow keeps the same size relative to the frame (e-fold ~30 px at 1080p,
@@ -87,6 +87,8 @@ const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
   fx.lens.focus = Math.max(0.3, fpt.sub(cam.position).dot(fwd));
   fx.lens.cInf = d.cInf;
   gradeFor(fx.grade, SHOTS[id - 1].light);
+  // bloom strength follows the light: night glows (bulb / gas flame) bloom hard, day stays subtle
+  fx.bloom.intensity = { night: 0.9, golden: 0.7, day: 0.5 }[SHOTS[id - 1].light] ?? 0.5;
   fx.grain.seed = f; // deterministic per frame
   return (
     <>

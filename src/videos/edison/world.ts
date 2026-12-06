@@ -90,7 +90,7 @@ export class World {
   private pearlG = new THREE.Group(); private mapG = new THREE.Group(); private modernG = new THREE.Group();
   // hero bulb + lights
   private bulbLight: THREE.PointLight; private filament: THREE.Mesh; private filamentMat: THREE.MeshBasicMaterial;
-  private bulbGlow: THREE.Sprite; private gasLight: THREE.PointLight; private gasFlame: THREE.Mesh;
+  private bulbGlow: THREE.Sprite; private gasLight: THREE.PointLight; private gasFlame: THREE.Mesh; private gasGlow: THREE.Sprite;
   private gasFlameMat: THREE.MeshBasicMaterial; private arcLight: THREE.PointLight; private arcGlow: THREE.Sprite;
   private modernLight: THREE.PointLight;
   private clockMin!: THREE.Mesh; private clockHour!: THREE.Mesh;
@@ -202,7 +202,9 @@ export class World {
     this.gasFlame.position.set(10, 2.85, 147.5); this.gasFlame.layers.set(NOINK);
     this.gasLight = new THREE.PointLight(new THREE.Color(1.0, 0.6, 0.25), 0, 16, 1.8);
     this.gasLight.position.set(10, 2.85, 147.5);
-    this.villageG.add(this.gasFlame, this.gasLight);
+    this.gasGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex(), color: new THREE.Color(1, 0.62, 0.28), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+    this.gasGlow.position.set(10, 2.85, 147.5); this.gasGlow.scale.setScalar(0.01); this.gasGlow.layers.set(NOINK);
+    this.villageG.add(this.gasFlame, this.gasLight, this.gasGlow);
 
     // ---- arc lamp (scene 7, village) ----
     this.arcLight = new THREE.PointLight(new THREE.Color(0.85, 0.9, 1.0), 0, 40, 1.6);
@@ -540,6 +542,8 @@ export class World {
     this.gasLight.intensity = gasOn * fl * 9;
     this.gasFlame.visible = gasOn > 0; // unlit lamp shows no flame in daylight shots
     this.gasFlameMat.color.setRGB(2.2 * fl * (0.4 + 0.6 * gasOn), 1.3 * fl * (0.4 + 0.6 * gasOn), 0.45 * (0.4 + 0.6 * gasOn));
+    this.gasGlow.scale.setScalar(0.01 + gasOn * fl * 1.5);
+    (this.gasGlow.material as THREE.SpriteMaterial).opacity = gasOn * 0.85;
     const arcOn = id === 7 ? 1 : 0;
     this.arcLight.intensity = arcOn * 26;
     this.arcGlow.scale.setScalar(0.01 + arcOn * 4);

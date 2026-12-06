@@ -277,14 +277,24 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       break;
     }
     case 3: break; // bulb CU (world glow)
-    case 4: // Edison arrives: Edison + mucker by the lab building
-      edison(cam, out, t, -24, 156, "smile"); mucker(cam, out, t, 0, -21.5, 157.5, "grin"); break;
-    case 5: // lab wide: Edison centre + 3 muckers at benches
-      edison(cam, out, t, 0, 1.5, "neutral");
-      mucker(cam, out, t, 0, -8, -3.6, "neutral", MUCKER_A);
-      mucker(cam, out, t, 1, 7, -3.6, "neutral", MUCKER_B);
-      mucker(cam, out, t, 2, 9, 3.6, "neutral", MUCKER_C);
+    case 4: { // Edison arrives: walks in from the left, mucker trailing a second behind
+      const f4 = f - sceneStartF(4);
+      const uE = smooth(Math.min(1, f4 / 240)), uM = smooth(Math.min(1, Math.max(0, f4 - 30) / 240));
+      const walkE = uE < 1, walkM = uM < 1;
+      edison(cam, out, t, -32 + 8 * uE, 156, walkE ? "smile" : "grin",
+        { mode: walkE ? "stroll" : "stand", phase: (f4 / 15) % 1 });
+      mucker(cam, out, t, 0, -29.5 + 8 * uM, 157.5, "grin", MUCKER_A,
+        { mode: walkM ? "stroll" : "stand", phase: ((f4 - 30) / 15) % 1 });
       break;
+    }
+    case 5: { // lab wide: Edison centre + 3 muckers working at benches (arm pumps + head sway)
+      edison(cam, out, t, 0, 1.5, "neutral", { headTilt: 2.5 * Math.sin(f * 0.045) });
+      const pump = (i: number) => 0.5 + 0.5 * Math.sin(f * 0.14 + i * 2.1);
+      mucker(cam, out, t, 0, -8, -3.6, "neutral", MUCKER_A, { wave: pump(0) });
+      mucker(cam, out, t, 1, 7, -3.6, "neutral", MUCKER_B, { wave: pump(1) });
+      mucker(cam, out, t, 2, 9, 3.6, "neutral", MUCKER_C, { wave: pump(2), headTilt: 2 * Math.sin(f * 0.06 + 1) });
+      break;
+    }
     case 6: // Edison + Lowrey handshake
       edison(cam, out, t, -0.4, 1.2, "stern");
       out.places.push(person(cam, { i: 20, o: LOWREY, okey: "low" }, 1.4, 0, 1.2, { side: false, mirror: false },
