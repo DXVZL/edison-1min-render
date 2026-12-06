@@ -61,6 +61,8 @@ jobs:
         with:
           path: chunks
           merge-multiple: true
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Stitch 6 chunks into edison-1min.mp4
         run: |
           for i in 0 1 2 3 4 5; do echo "file 'chunks/chunk-$i.mp4'" >> concat.txt; done
