@@ -162,15 +162,15 @@ export const GRADE_DAY2: GradeParams = {
 };
 export const GRADE_GOLDEN2: GradeParams = {
   ky: [0, 0.09, 0.245, 0.54, 0.8, 0.93, 1],
-  sat: [1.0, 1.12, 1.15],
+  sat: [1.0, 1.22, 1.25],
   tintS: [0.02, 0.002], tintM: [0, 0], tintH: [-0.012, 0.006],
-  vig: [0.2, 0.4],
+  vig: [0.28, 0.38], // v3: golden lebih saturated + vignette lebih kuat
 };
 export const GRADE_NIGHT2: GradeParams = {
-  ky: [0, 0.08, 0.24, 0.52, 0.78, 0.92, 1],
-  sat: [1.0, 1.05, 1.1],
+  ky: [0, 0.06, 0.22, 0.5, 0.78, 0.92, 1],
+  sat: [1.0, 1.18, 1.25],
   tintS: [0.02, 0.002], tintM: [0.01, 0], tintH: [0, 0],
-  vig: [0.22, 0.4],
+  vig: [0.32, 0.38], // v3: night lebih kontras + vignette kuat
 };
 export const GRADES: Record<"day" | "golden" | "night", GradeParams> = { day: GRADE_DAY2, golden: GRADE_GOLDEN2, night: GRADE_NIGHT2 };
 /** One strength (0..1, the effect's `amount`) per preset, set against the NEW world (bridge_world, 2026-10-31): full-strength

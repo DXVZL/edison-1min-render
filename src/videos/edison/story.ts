@@ -136,7 +136,7 @@ const zoom = (pos: V3, look: V3, fov: number, k: number, rest: Partial<Cam> = {}
 // street clear z[140,160]; PEARL street centre (170,0,0) clear z[-11,11]; MAP stage (0,0,-170).
 type CamDef = { p: V3; l: V3; fov: number; p2?: V3; l2?: V3; fov2?: number; at?: number; dur?: number; roll?: number };
 const CD: Record<number, CamDef> = {
-  1: { p: [20, 3.2, 141], l: [-12, 2.2, 152], fov: 48, p2: [14, 3.7, 143], l2: [-8, 2.4, 151], fov2: 46, at: 150, dur: 40 },
+  1: { p: [20, 3.2, 141], l: [-12, 2.2, 152], fov: 48, p2: [14, 4.6, 143], l2: [-8, 2.6, 151], fov2: 46, at: 150, dur: 40 }, // v3: crane-up scene 1 lebih tinggi
   2: { p: [11.6, 2.9, 144.5], l: [10, 2.7, 147.5], fov: 36, p2: [10.9, 2.75, 145.2], l2: [10, 2.65, 147.5], fov2: 34, at: 180, dur: 30 },
   3: { p: [1.5, 1.7, 2.6], l: [0, 1.35, 0], fov: 34, p2: [1.1, 1.55, 2.0], l2: [0, 1.35, 0], fov2: 34, at: 150, dur: 40 },
   4: { p: [24, 4.5, 142], l: [-30, 3, 155], fov: 50, p2: [16, 3.6, 143], l2: [-24, 2.6, 154], fov2: 48, at: 150, dur: 40 },
@@ -180,11 +180,11 @@ const CD: Record<number, CamDef> = {
 const CAMS: Record<number, Key[]> = {};
 for (let id = 1; id <= 40; id++) {
   const d = CD[id], a = sceneStartF(id);
-  const k1 = (f: number) => dolly(d.p, d.l, pushK(f, a, 0.002), { fov: d.fov, roll: d.roll ?? 0 });
+  const k1 = (f: number) => dolly(d.p, d.l, pushK(f, a, 0.0035), { fov: d.fov, roll: d.roll ?? 0 }); // v3: push-in lebih cepat
   const keys: Key[] = [{ f: a, s: k1 }];
   if (d.p2 && d.l2) {
     const at = a + (d.at ?? 150);
-    const k2 = (f: number) => dolly(d.p2!, d.l2!, pushK(f, at, 0.002), { fov: d.fov2 ?? d.fov, roll: d.roll ?? 0 });
+    const k2 = (f: number) => dolly(d.p2!, d.l2!, pushK(f, at, 0.0035), { fov: d.fov2 ?? d.fov, roll: d.roll ?? 0 }); // v3
     keys.push({ f: at, dur: d.dur ?? 30, s: k2 });
   }
   CAMS[id] = keys;
@@ -209,8 +209,8 @@ export const camAt = (id: number, f: number): Cam => {
   // handheld micro-sway: slow breathing roll (~2 px at frame edge) + tiny look drift
   const c: Cam = {
     ...c0,
-    roll: c0.roll + 0.0022 * Math.sin(t * 2.1 + id * 1.7) + 0.0013 * Math.sin(t * 3.7 + id),
-    look: [c0.look[0] + 0.02 * Math.sin(t * 1.3 + id * 2.3), c0.look[1] + 0.012 * Math.sin(t * 1.7 + id), c0.look[2]],
+    roll: c0.roll + 0.0045 * Math.sin(t * 2.1 + id * 1.7) + 0.0026 * Math.sin(t * 3.7 + id), // v3: handheld 2x
+    look: [c0.look[0] + 0.04 * Math.sin(t * 1.3 + id * 2.3), c0.look[1] + 0.024 * Math.sin(t * 1.7 + id), c0.look[2]], // v3: drift 2x
   };
   const a = kickAt(t);
   if (!a) return c;

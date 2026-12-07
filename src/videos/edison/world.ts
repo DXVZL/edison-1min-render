@@ -533,20 +533,20 @@ export class World {
     this.modernG.visible = s.set === "modern";
     // ---- hero bulb + gas + arc lights ----
     const lvl = bulbLevel(f);
-    this.bulbLight.intensity = lvl * 36;
+    this.bulbLight.intensity = lvl * 60; // v3: lampu pijar jauh lebih terang
     this.filamentMat.color.setRGB(0.05 + 3.2 * lvl, 0.03 + 1.9 * lvl, 0.01 + 0.75 * lvl);
-    this.bulbGlow.scale.setScalar(0.01 + lvl * 2.6);
+    this.bulbGlow.scale.setScalar(0.01 + lvl * 4.2); // v3: halo lebih besar
     (this.bulbGlow.material as THREE.SpriteMaterial).opacity = lvl;
     const gasOn = s.light === "night" || id === 27 ? 1 : 0;
     const fl = gasFlicker(f);
-    this.gasLight.intensity = gasOn * fl * 9;
+    this.gasLight.intensity = gasOn * fl * 18; // v3: lampu gas 2x
     this.gasFlame.visible = gasOn > 0; // unlit lamp shows no flame in daylight shots
     this.gasFlameMat.color.setRGB(2.2 * fl * (0.4 + 0.6 * gasOn), 1.3 * fl * (0.4 + 0.6 * gasOn), 0.45 * (0.4 + 0.6 * gasOn));
-    this.gasGlow.scale.setScalar(0.01 + gasOn * fl * 1.5);
+    this.gasGlow.scale.setScalar(0.01 + gasOn * fl * 2.6); // v3: halo gas lebih besar
     (this.gasGlow.material as THREE.SpriteMaterial).opacity = gasOn * 0.85;
     const arcOn = id === 7 ? 1 : 0;
-    this.arcLight.intensity = arcOn * 26;
-    this.arcGlow.scale.setScalar(0.01 + arcOn * 4);
+    this.arcLight.intensity = arcOn * 40; // v3: arc lamp 1.5x
+    this.arcGlow.scale.setScalar(0.01 + arcOn * 6); // v3: halo arc lebih besar
     (this.arcGlow.material as THREE.SpriteMaterial).opacity = arcOn;
     this.modernLight.intensity = id === 39 ? 7 + 2 * Math.sin(f * 0.1) : 0;
     // ---- clock hands (scene 23 spins through 13.5 hours) ----

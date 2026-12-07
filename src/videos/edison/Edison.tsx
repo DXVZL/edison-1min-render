@@ -33,7 +33,7 @@ const toggles = (): PostToggles => ({ ink: true, lens: true, pre: true, bloom: t
  *  whatever the output size, so the glow keeps the same size relative to the frame (e-fold ~30 px at 1080p,
  *  ~1.5 % of the frame height). ADD blend: HDR-safe (SCREEN darkens values > 1). */
 const makeBloom = () => {
-  const b = new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: 0.5, luminanceThreshold: 1.0, luminanceSmoothing: 0.2, mipmapBlur: true, levels: 6, radius: 0.6 });
+  const b = new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: 0.6, luminanceThreshold: 0.85, luminanceSmoothing: 0.2, mipmapBlur: true, levels: 6, radius: 0.75 });
   const mip = b.mipmapBlurPass;
   const setSize = mip.setSize.bind(mip);
   mip.setSize = (w: number, h: number) => setSize(Math.round((1080 * w) / Math.max(h, 1)), 1080);
@@ -61,7 +61,7 @@ const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
     bloom: makeBloom(),
     tone: new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }),
     grade: new GradeEffect(GRADES.day, GRADE_STRENGTH.day),
-    grain: new GrainEffect({ amount: 0.025, cellPx: 1.5 }), // film grain, OFF by default
+    grain: new GrainEffect({ amount: 0.045, cellPx: 1.5 }), // v3: film grain KELIHATAN (was 0.025)
   }), [camera, scene]);
   // Guarded: InkPass.dispose exists on the class, but a crossfade-unmount
   // (frame 1084, run #7) hit a path where it was not a function — a throw
@@ -88,7 +88,7 @@ const Inner: React.FC<{ id: number; kit: Kit }> = ({ id, kit }) => {
   fx.lens.cInf = d.cInf;
   gradeFor(fx.grade, SHOTS[id - 1].light);
   // bloom strength follows the light: night glows (bulb / gas flame) bloom hard, day stays subtle
-  fx.bloom.intensity = { night: 0.9, golden: 0.7, day: 0.5 }[SHOTS[id - 1].light] ?? 0.5;
+  fx.bloom.intensity = { night: 1.5, golden: 1.2, day: 0.7 }[SHOTS[id - 1].light] ?? 0.6; // v3: bloom KELIHATAN
   fx.grain.seed = f; // deterministic per frame
   return (
     <>
