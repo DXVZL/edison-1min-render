@@ -11,7 +11,8 @@ import { Pen } from "./toon";
 import { LIGHTS, LOOK, LightPreset } from "./lights";
 import { TONE, CHAR, twoTone, untone } from "./shade";
 import { NOINK } from "./ink";
-import { Pool, Actor, Fx, stage } from "./cast";
+import { Pool, Fx, stage } from "./cast";
+import { RobloxAvatar } from "./roblox";
 import { FPS, SHOTS, camAt, V3, smooth, FG_BENCH_SHOTS, bulbLevel, gasFlicker, dawnAt, mapLitAt, BULB, ShotDef } from "./story";
 
 // ---------------- assets ----------------
@@ -73,7 +74,7 @@ type Mats = Record<string, THREE.Material>;
 export class World {
   root = new THREE.Group();
   private pool = new Pool();
-  private actors: Actor[] = [];
+  private rbx: RobloxAvatar[] = [];
   private fxs: Fx[] = [];
   private hemi: THREE.HemisphereLight; private sun: THREE.DirectionalLight; private fill: THREE.DirectionalLight;
   private sky: THREE.Mesh; private skyMat: THREE.ShaderMaterial;
@@ -255,7 +256,7 @@ export class World {
     b.add(boxGeo(V(-16, 0, 7), V(16, 5.5, 7.2), 2), M.wall);
     b.add(boxGeo(V(-16.2, 0, -7), V(-16, 5.5, 7), 2), M.wall);
     b.add(boxGeo(V(16, 0, -7), V(16.2, 5.5, 7), 2), M.wall);
-    b.add(boxGeo(V(-16, 5.5, -7.2), V(16, 5.9, 7.2), 2), M.dark); // ceiling slab
+    b.add(boxGeo(V(-16, 5.5, -7.2), V(16, 5.9, 7.2), 2, true), M.dark); // ceiling slab (bottom=true: visible from inside)
     for (let x = -12; x <= 12; x += 6) { // roof beams
       b.add(boxGeo(V(x - 0.15, 5.0, -7), V(x + 0.15, 5.5, 7), 0), M.beam);
     }
@@ -476,7 +477,18 @@ export class World {
     return v;
   }
 
-  private actor(i: number) { while (this.actors.length <= i) this.actors.push(new Actor(this.root)); return this.actors[i]; }
+  /** Roblox avatar pool by render index: rebuilt only when the outfit key at that
+   *  index changes (i.e. on shot changes); within a shot the mapping is stable. */
+  private rbxAt(i: number, o: import("./toon").Outfit, okey: string) {
+    while (this.rbx.length <= i) {
+      const a = new RobloxAvatar(o, okey);
+      this.rbx.push(a);
+      this.root.add(a.group);
+    }
+    const a = this.rbx[i];
+    if (a.okey !== okey) a.rebuild(o, okey);
+    return a;
+  }
   private fx(i: number) { while (this.fxs.length <= i) this.fxs.push(new Fx(this.root)); return this.fxs[i]; }
 
   update(id: number, f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene) {
@@ -583,24 +595,20 @@ export class World {
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0);
     const st = stage(id, t, { pos: cam.position, right });
     this.frustum.setFromProjectionMatrix(this.m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
-    const tint = s.light === "golden" ? "#ffcf9e" : "#ffffff";
-    let ai = 0;
-    const used: Actor[] = [];
+    // ---- cast: blocky Roblox avatars (real 3D boxes, not billboards) ----
+    let ri = 0;
     for (const p of st.places) {
-      const sc2 = p.scale ?? 1;
+      if (!p.rbx) continue;
+      const sc2 = (p.scale ?? 1) * 1.2; // avatar is 1.80 m; x1.2 matches the old 2.16 m framing
       if (!this.frustum.intersectsSphere(this.sph.set(this.v.set(p.x, p.y + 1.1 * sc2, p.z), 3.5))) continue;
-      const a = this.actor(ai++);
-      const [w, h, k] = p.size ?? [300, 500, 0.5];
-      a.r = this.pool.req(p.key, w, h, k, p.draw);
-      a.mesh.visible = true;
-      a.mesh.position.set(p.x, p.y, p.z);
-      a.mesh.rotation.set(0, p.yaw ?? Math.atan2(cam.position.x - p.x, cam.position.z - p.z), p.roll ?? 0);
-      a.mesh.scale.set(p.mirror ? -sc2 : sc2, sc2, sc2);
-      if (a.mat.emissiveMap) a.mat.emissive.set(tint);
-      a.mesh.castShadow = L.actorShadow;
-      used.push(a);
+      const a = this.rbxAt(ri++, p.rbx.o, p.rbx.okey);
+      a.group.visible = true;
+      a.group.position.set(p.x, p.y, p.z);
+      a.group.rotation.set(0, p.yaw ?? Math.atan2(cam.position.x - p.x, cam.position.z - p.z), p.roll ?? 0);
+      a.group.scale.setScalar(sc2);
+      a.pose({ expr: p.rbx.expr, blink: p.rbx.blink, mode: p.rbx.mode, phase: p.rbx.phase, wave: p.rbx.wave, headTilt: p.rbx.headTilt }, !!p.rbx.o.moustache);
     }
-    for (let i = ai; i < this.actors.length; i++) this.actors[i].mesh.visible = false;
+    for (let i = ri; i < this.rbx.length; i++) this.rbx[i].group.visible = false;
     let fi = 0;
     const fused: Fx[] = [];
     for (const p of st.fx) {
@@ -617,7 +625,6 @@ export class World {
     }
     for (let i = fi; i < this.fxs.length; i++) this.fxs[i].mesh.visible = false;
     this.pool.flush();
-    for (const a of used) a.bind();
     for (const e of fused) e.bind();
     return focus;
   }

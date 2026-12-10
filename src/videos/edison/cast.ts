@@ -4,7 +4,7 @@
 // are flat unlit cards on the NOINK layer.
 import * as THREE from "three";
 import {
-  Pen, bodyFront, bodySide, townsfolk, fxNote, fxBurst, fxStars, fxBlob, fxShadow, fxContact,
+  Pen, townsfolk, fxNote, fxBurst, fxStars, fxBlob, fxShadow, fxContact,
   Outfit, Expr, FrontOpts, SideOpts,
 } from "./toon";
 import {
@@ -102,17 +102,22 @@ export class Fx {
 }
 
 // ---------------- placements ----------------
+// Roblox 3D avatar payload: World builds a real blocky RobloxAvatar for these places
+// instead of a flat canvas billboard. `draw` is kept (no-op) only for the Place type.
+export type Rbx = {
+  o: Outfit; okey: string; expr: Expr; blink: number;
+  mode: "stand" | "stroll"; phase: number; wave: number; headTilt: number;
+};
 export type Place = {
   key: string; draw: (p: Pen) => void; x: number; y: number; z: number;
   scale?: number; mirror?: boolean; yaw?: number; geo?: "body" | "swing"; roll?: number; size?: [number, number, number];
+  rbx?: Rbx;
 };
 export type FxPlace = { key: string; cw: number; ch: number; draw: (p: Pen) => void; x: number; y: number; z: number; w: number; h: number; flat?: boolean; rot?: number; soft?: boolean };
 export type CamInfo = { pos: THREE.Vector3; right: THREE.Vector3; sun?: THREE.Vector3 };
 
 const hh = (i: number, s = 0) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
 const q = (v: number, n = 120) => Math.round(v * n) / n;
-const tier = (d: number): [number, number, number] =>
-  d < 3.2 ? [1800, 3000, 3.0] : d < 6.5 ? [1080, 1800, 1.8] : d < 16 ? [480, 800, 0.8] : [240, 400, 0.4];
 
 // ---------------- outfits ----------------
 export const EDISON: Outfit = { jacket: "#2e2a36", pants: "#2e2a36", boots: "#1d1b22", hat: "hair", hair: "#3a2a1a", moustache: "#3a2a1a", buttons: "#c9a24e" };
@@ -145,16 +150,6 @@ const findSun = (cam: CamInfo, out: THREE.Vector3) => {
   }
   return best ? out.copy(best.position).sub(best.target.position).normalize() : out;
 };
-const light2D = (cam: CamInfo, mirror: boolean) => {
-  const sx = SUN.dot(cam.right) * (mirror ? -1 : 1), sy = -SUN.y;
-  return Math.round(Math.atan2(sy, sx) / (Math.PI / 4)) * (Math.PI / 4);
-};
-const viewOf = (cam: CamInfo, x: number, z: number, dx: number, dz: number) => {
-  const tx = cam.pos.x - x, tz = cam.pos.z - z, tl = Math.hypot(tx, tz) || 1;
-  const c = (tx * dx + tz * dz) / tl;
-  return { side: c < 0.57, mirror: dx * cam.right.x + dz * cam.right.z < 0, fs: Math.round(Math.sqrt(Math.max(0, 1 - c * c)) * 20) / 20 };
-};
-
 // ---------------- life: blinks ----------------
 const LEAD = 2 / FPS;
 const LID = [0.5, 1, 1, 0.5];
@@ -169,19 +164,23 @@ const lidAt = (t: number, i: number, swaps: number[] = []) => {
   }
   return 0;
 };
-const fkey = (o: object) => JSON.stringify(o, (_k, v) => (typeof v === "number" ? q(v) : v));
 
 type Who = { i: number; o: Outfit; okey: string };
+/** Roblox 3D avatar placement: the 2D front/side view choice is gone — a real blocky
+ *  avatar is posed in 3D and yawed to face the camera by World. `view`/`so` are kept
+ *  in the signature so the stage() call sites do not change. */
 const person = (cam: CamInfo, who: Who, x: number, y: number, z: number, view: { side: boolean; mirror: boolean }, fo: FrontOpts, so: SideOpts, scale = 1): Place => {
-  const d = cam.pos.distanceTo(tmp.set(x, y + 1.2, z)) / scale;
-  const [w, h, k] = tier(d);
-  const mirror = view.side && view.mirror, light = light2D(cam, mirror), seed = ((who.i * 5 + 3) % 7) + 1;
-  const f2: FrontOpts = { ...fo, light, seed }, s2: SideOpts = { ...so, light, seed };
-  const key = view.side ? `S|${who.okey}|${fkey(s2)}` : `F|${who.okey}|${fkey(f2)}`;
+  void cam; void view; void so;
+  const mode = fo.mode === "stroll" || fo.mode === "march" ? "stroll" : "stand";
   return {
-    key, x, y, z, scale, mirror,
-    draw: (p) => (view.side ? bodySide(p, who.o, s2) : bodyFront(p, who.o, f2)),
-    size: [w, h, k],
+    key: `R|${who.okey}`, x, y, z, scale,
+    draw: () => { /* Roblox path: no canvas billboard */ },
+    size: [300, 500, 0.5],
+    rbx: {
+      o: who.o, okey: who.okey, expr: fo.expr ?? "neutral",
+      blink: typeof fo.blink === "number" ? fo.blink : 0,
+      mode, phase: fo.phase ?? 0, wave: fo.wave ?? 0, headTilt: fo.headTilt ?? 0,
+    },
   };
 };
 

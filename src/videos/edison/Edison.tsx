@@ -22,9 +22,8 @@ import { Kit } from "./build";
 import { TOTAL, FLASH_AT, FLASH_SMALL_AT, SHOTS, layersAt, dofAt, sceneStartF } from "./story";
 
 export const EDISON_FRAMES = TOTAL;
-/** Clip 01 = scene 1 only. Duration is set from the VO file (vo-chunks/scene-01.wav) in
- *  src/Root.tsx via CLIP01_FRAMES; placeholder 360 f (12 s) until the VO lands. */
-export const CLIP01_FRAMES = 360;
+/** Clip 01 = scene 1 only. Duration from the VO file (vo-chunks/scene-01.wav = 10.70 s). */
+export const CLIP01_FRAMES = 321;
 
 type PostToggles = { ink: boolean; lens: boolean; pre: boolean; bloom: boolean; grade: boolean; grain: boolean };
 const toggles = (): PostToggles => ({ ink: true, lens: true, pre: true, bloom: true, grade: true, grain: true, ...((getInputProps() as { post?: Partial<PostToggles> }).post ?? {}) });
