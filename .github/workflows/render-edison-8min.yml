@@ -1,5 +1,5 @@
-# Render Edison FULL 8 menit (EdisonShort, frames 0-14399, 1920x1080 30fps)
-# Diparalel 48 chunk x 300 frame supaya tiap job kelar jauh sebelum batas 6 jam
+# Render Edison FULL 8 menit (EdisonShort, frames 0-14955, 1920x1080 30fps)
+# Diparalel 50 chunk (49x300 + 256 frame) supaya tiap job kelar jauh sebelum batas 6 jam
 # runner gratis, dan kalau satu chunk gagal cuma chunk itu yang diulang.
 # Dijalankan manual via Actions tab -> Run workflow.
 name: Render Edison 8min
@@ -159,6 +159,12 @@ jobs:
           - chunk: 47
             start: 14100
             end: 14399
+          - chunk: 48
+            start: 14400
+            end: 14699
+          - chunk: 49
+            start: 14700
+            end: 14955
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -188,9 +194,9 @@ jobs:
         with:
           path: chunks
           merge-multiple: true
-      - name: Stitch 48 chunks into edison-8min.mp4
+      - name: Stitch 50 chunks into edison-8min.mp4
         run: |
-          for i in $(seq 0 47); do echo "file 'chunks/chunk-$i.mp4'" >> concat.txt; done
+          for i in $(seq 0 49); do echo "file 'chunks/chunk-$i.mp4'" >> concat.txt; done
           ffmpeg -f concat -safe 0 -i concat.txt -c:v libx264 -crf 16 -pix_fmt yuv420p edison-8min.mp4
           ffprobe -v error -show_entries format=duration -of csv=p=0 edison-8min.mp4
       - uses: actions/upload-artifact@v4
