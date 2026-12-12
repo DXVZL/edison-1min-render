@@ -1,19 +1,59 @@
 // Edison 1879 — story timeline for the 16:9 long-form episode (40 scenes, ~8 min).
 // Timing is ONE table: SCENES (scene -> start/end in SECONDS). Every frame number in the
 // film derives from it (frame = sec * FPS), so re-timing from vo-boundaries.json means
-// replacing this table only. Placeholder: 12 s per scene, sequential, TOTAL = 14400 f.
+// replacing this table only. Re-timed 2026-12-12 from vo-boundaries.json: VO total 498.524 s,
+// TOTAL = 14956 f. Scene end = next scene VO start (silence gap holds previous shot;
+// raw VO end would leave gaps where shotAt falls back to scene 40).
 // Sets (world.ts): LAB room centred (0,0,0) x[-16,16] z[-7,7]; VILLAGE street z=150
 // x[-70,70], houses z=150+-14; PEARL block centred (170,0,0); MAP/DIAGRAM stage (0,0,-170).
 export const FPS = 30;
-export const TOTAL = 14400;
-export const SCENE_LEN = 12; // seconds, placeholder per scene
+export const TOTAL = 14956;
 export const D0 = 0; // ground level (template build.ts contract: house() default y)
 export type V3 = [number, number, number];
 
 /** Scene timing table — the single source of truth. Replace start/end from vo-boundaries.json. */
-export const SCENES: { id: number; start: number; end: number }[] = Array.from({ length: 40 }, (_, i) => ({
-  id: i + 1, start: i * SCENE_LEN, end: (i + 1) * SCENE_LEN,
-}));
+export const SCENES: { id: number; start: number; end: number }[] = [
+  { id: 1, start: 0.0, end: 11.0 },
+  { id: 2, start: 11.0, end: 22.808 },
+  { id: 3, start: 22.808, end: 38.071 },
+  { id: 4, start: 38.071, end: 48.617 },
+  { id: 5, start: 48.617, end: 61.463 },
+  { id: 6, start: 61.463, end: 75.192 },
+  { id: 7, start: 75.192, end: 87.53 },
+  { id: 8, start: 87.53, end: 102.94 },
+  { id: 9, start: 102.94, end: 119.417 },
+  { id: 10, start: 119.417, end: 127.135 },
+  { id: 11, start: 127.135, end: 137.985 },
+  { id: 12, start: 137.985, end: 148.367 },
+  { id: 13, start: 148.367, end: 163.437 },
+  { id: 14, start: 163.437, end: 177.18 },
+  { id: 15, start: 177.18, end: 189.117 },
+  { id: 16, start: 189.117, end: 202.288 },
+  { id: 17, start: 202.288, end: 216.457 },
+  { id: 18, start: 216.457, end: 228.726 },
+  { id: 19, start: 228.726, end: 243.173 },
+  { id: 20, start: 243.173, end: 252.585 },
+  { id: 21, start: 252.585, end: 268.291 },
+  { id: 22, start: 268.291, end: 277.033 },
+  { id: 23, start: 277.033, end: 288.804 },
+  { id: 24, start: 288.804, end: 300.614 },
+  { id: 25, start: 300.614, end: 317.496 },
+  { id: 26, start: 317.496, end: 330.811 },
+  { id: 27, start: 330.811, end: 342.896 },
+  { id: 28, start: 342.896, end: 357.906 },
+  { id: 29, start: 357.906, end: 372.034 },
+  { id: 30, start: 372.034, end: 382.297 },
+  { id: 31, start: 382.297, end: 393.929 },
+  { id: 32, start: 393.929, end: 405.777 },
+  { id: 33, start: 405.777, end: 415.722 },
+  { id: 34, start: 415.722, end: 426.792 },
+  { id: 35, start: 426.792, end: 438.375 },
+  { id: 36, start: 438.375, end: 452.628 },
+  { id: 37, start: 452.628, end: 464.117 },
+  { id: 38, start: 464.117, end: 474.317 },
+  { id: 39, start: 474.317, end: 486.068 },
+  { id: 40, start: 486.068, end: 498.524 },
+];
 export const sceneStartF = (id: number) => Math.round(SCENES[id - 1].start * FPS);
 export const sceneEndF = (id: number) => Math.round(SCENES[id - 1].end * FPS);
 export const sceneStartS = (id: number) => SCENES[id - 1].start;
