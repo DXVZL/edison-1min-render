@@ -1,0 +1,75 @@
+# Split saja: artifact edison-8min (7,89 GB) dari run Stitch Edison 8min #1
+# (49008933994) dipecah jadi part 1000M supaya bisa didownload per part
+# via browser (download 7,89 GB utuh gagal 2x). Gabung lokal: cat part-* > edison-8min.mp4
+name: Split Edison 8min
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  split:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: edison-8min
+          path: in
+          run-id: 49008933994
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Split into 1000M parts
+        run: |
+          ls -lh in
+          sha256sum in/edison-8min.mp4
+          split -b 1000M -d -a 2 in/edison-8min.mp4 part-
+          ls -lh part-*
+          sha256sum part-*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: edison-8min-part-00
+          path: part-00
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: edison-8min-part-01
+          path: part-01
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: edison-8min-part-02
+          path: part-02
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: edison-8min-part-03
+          path: part-03
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: edison-8min-part-04
+          path: part-04
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: edison-8min-part-05
+          path: part-05
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: edison-8min-part-06
+          path: part-06
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: edison-8min-part-07
+          path: part-07
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        with:
+          name: edison-8min-part-08
+          path: part-08
+          if-no-files-found: ignore
