@@ -1,1 +1,1 @@
-{"versionCode":8,"versionName":"1.5.0","apkUrl":"https://primordial-finance-update.laughcoffin.workers.dev/apk14","notes":"Layout baru ala Artha Tracker, Black Gold tetap: Beranda transaksi per hari, tab Kartu numpuk warna brand + Langganan, Laporan Analisis donut per kategori, Tambah Akun desain kartu, Catat Transaksi chip cepat"}
+{"versionCode":9,"versionName":"1.5.1","apkUrl":"https://primordial-finance-update.laughcoffin.workers.dev/apk14","notes":"Fix updater HP lama (readNBytes tidak ada di Android lama): validasi APK pakai loop buffer manual"}
